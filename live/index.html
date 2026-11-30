@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Every neuron · live</title>
+<style>
+/* One full-window picture. Nothing on screen but the scene, unless the presenter asks. */
+html,body{height:100%;margin:0;overflow:hidden;background:#14100D}
+body{font:16px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#ECEAE2;-webkit-font-smoothing:antialiased}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+body.idle,body.idle #stage{cursor:none}
+#dom{position:fixed;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;pointer-events:none}
+#dom>div{position:absolute;overflow:hidden;border-radius:10px}
+#dom iframe{width:100%;height:100%;border:0;display:block;background:transparent}
+#nav{position:fixed;right:22px;bottom:22px;display:flex;gap:10px;transition:opacity .35s}
+body.idle #nav{opacity:0}
+#nav button{all:unset;cursor:pointer;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  font-size:24px;line-height:1;color:#ECEAE2;background:rgba(40,34,30,.55);backdrop-filter:blur(6px)}
+#nav button:hover{background:rgba(40,34,30,.85)}
+#bar{position:fixed;left:0;bottom:0;height:3px;width:0;background:#C4694A;opacity:.75;transition:width .5s}
+#notes{position:fixed;left:0;right:0;bottom:0;padding:18px 28px 20px;background:rgba(18,14,11,.94);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 36px;align-items:start}
+#notes p{margin:0;max-width:74ch;font-size:19px;line-height:1.5;white-space:pre-line}
+#notes .meta{color:#A69B8C;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-size:15px;line-height:1.7}
+#over{position:fixed;inset:0;background:rgba(18,14,11,.97);overflow:auto;padding:48px 56px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;align-content:start}
+#over button{all:unset;cursor:pointer;padding:18px 20px;border-radius:10px;background:rgba(236,234,226,.06);display:grid;gap:6px}
+#over button:hover,#over button[aria-current=true]{background:rgba(236,234,226,.14)}
+#over b{font-size:14px;color:#C4694A;font-variant-numeric:tabular-nums}
+#over span{font-size:20px;line-height:1.25}
+#over small{font-size:13px;color:#A69B8C}
+#help{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);background:rgba(18,14,11,.9);padding:9px 18px;
+  border-radius:8px;font-size:14px;color:#CFC6B8;transition:opacity .6s;pointer-events:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0" aria-label="The presentation"></canvas>
+<div id="dom"></div>
+<div id="bar"></div>
+<div id="nav"><button id="prev" aria-label="Back">&#8249;</button><button id="next" aria-label="Next">&#8250;</button></div>
+<div id="notes" hidden><p></p><div class="meta"></div></div>
+<div id="over" hidden></div>
+<div id="help">click or &rarr; to go on &nbsp;·&nbsp; &larr; back &nbsp;·&nbsp; N notes &nbsp;·&nbsp; O overview &nbsp;·&nbsp; F full screen</div>
+<script src="engine.js?v=6"></script>
+<script src="scenes-a.js?v=10"></script>
+<script src="scenes-m.js?v=3"></script>
+<script src="scenes-w.js?v=3"></script>
+<script src="scenes-b.js?v=5"></script>
+<script src="scenes-c.js?v=5"></script>
+<script>
+/* The order of the talk. To move a scene, move its name. The map scenes mark each change of part. */
+deck.order(['question', 'map1', 'zoom', 'pace',             /* 1 how far is it? */
+            'map2', 'chip', 'system', 'boards',             /* 2 where are we? this semester's work */
+            'map3', 'measures', 'acceleration',             /* 3 how do we count progress? */
+            'map4', 'wait', 'loops', 'bonding',             /* 4 what will not speed up? */
+            'map5', 'principles', 'nimble', 'lunch', 'close']);   /* 5 what do we do about it? */
+/* Minutes planned for each scene: 50.5 in all, which leaves about ten of the sixty for questions.
+   The notes (N) show when to leave each scene; the overview (O) shows the whole plan. Change a number to change the plan. */
+deck.minutes({ question: 2, map1: 1.5, zoom: 3, pace: 3,
+               map2: .5, chip: 3, system: 3, boards: 5,
+               map3: .5, measures: 3, acceleration: 4,
+               map4: .5, wait: 3, loops: 3, bonding: 5,
+               map5: .5, principles: 4, nimble: 2.5, lunch: 2, close: 1.5 });
+deck.start();
+</script>
+</body>
+</html>
