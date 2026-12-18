@@ -53733,11 +53733,11 @@ add('together',lunchLines[0],'ink',[1],'',
  ['Claude helped route traces and Codex checked connections. Watching agents pick up each other’s work made me notice something. Agents using the same model often suggest similar designs. People in this room see different problems. I might ask, “Will the boards fit in the enclosure?” Someone who handles the probes might ask, “Can I close the lid without pinching a ribbon?” I spend hours using AI and rarely see how anyone else uses it. Once a month over lunch, let’s share what’s new and one example from our research, even if it went wrong.'],
  [view,assist,'Howard Wang, December 17. Observations about using agents and a proposal for a monthly AI lunch.']);
 
-add('scaleGoal','From 4K to 20 million channels','ink',[5.2],'',
-['If all eight GChips work together, the sheep headstage would record on 4,096 channels at once. The 2019 paper estimated about 20 million channels for the accessible mouse cortex. That’s roughly 4,900 times the channel count of one working 4K system.',
- 'Every tick marks another doubling. Twelve doublings from 4,096 would give us almost 17 million channels. It would take a little more to reach 20 million. This compares channel counts across two different designs and species. The number of individual neurons we can distinguish depends on the probes and signal quality.',
- 'That brings me back to cadence and step size. How much more can we record with the next design, and how soon can we test it?'],
- [paper,chipDesign,dataSheet,cad,'The 4K design combines eight 512-channel GChips. The complete headstage still needs testing. The paper’s rounded goal divided by 4,096 is 4,882.8125, or 12.25 doublings. The comparison only concerns simultaneous recording channels.']);
+add('scaleGoal','From 512 to 20 million channels','ink',[5.2],'',
+['Our Direct 512 system records 512 channels at once with one GChip. An eight-chip sheep headstage would take us to 4,096. That’s an eightfold increase. We still need to test the complete 4K system.',
+ 'The opening paper estimated about 20 million channels for the accessible mouse cortex. That’s around 39,000 times what we can record today, or about 4,900 times the planned 4K capacity. Each short tick on the line marks one doubling. The first three get us to 4K. From there we would need just over twelve more.',
+ 'These are channel counts. The number of neurons we can distinguish depends on probe placement and signal quality. How much more can we record with the next design, and how soon can we test it?'],
+ [paper,chipDesign,stimulation,dataSheet,cad,'Direct 512 recorded 512 channels on the bench. The 4K target is eight 512-channel chips. Using the paper’s rounded 20 million estimate gives 39,062.5 times the demonstrated channel count and 4,882.8125 times the proposed 4K count.']);
 
 // Keep the closing photograph clear. N and the presenter view retain
 // all quotations and the full source list without an extra slide.
@@ -53791,7 +53791,7 @@ const guide=[
  ['How we spend our research time','allocation'],
  ['How AI shortens the design cycle','cloud'],
  [lunchLines[0],'together'],
- ['From 4K to 20 million channels','scaleGoal'],
+ ['From 512 to 20 million channels','scaleGoal'],
  ['Thank you','thanks']
 ].map(([title,...ids],n)=>{
  const scenes=ids.map(id=>slides.findIndex(s=>s.id===id));
@@ -55273,39 +55273,43 @@ function progressSteps(g,t){
 }
 
 const scaleComparison=(()=>{
- const headstage=8*512;
+ const recorded=512,headstage=8*recorded;
  const goal=Math.round(cortexPlan.width*cortexPlan.height*cortexPlan.density/1e7)*1e7;
- const ratio=goal/headstage;
- return {headstage,goal,ratio,doublings:Math.log2(ratio)}
+ const ratio=goal/headstage,total=goal/recorded;
+ return {recorded,headstage,goal,ratio,total,first:Math.log2(headstage/recorded),doublings:Math.log2(total)}
 })();
 function channelComparison(g,t){
- const {headstage,goal,ratio,doublings}=scaleComparison;
+ const {recorded,headstage,goal,ratio,total,first,doublings}=scaleComparison;
+ const n=value=>value.toLocaleString('en-US');
+ const left=194,right=1346,y=454,X=k=>mix(left,right,k/doublings);
+ const mid=X(first);
+ // Equal intervals on this axis are doublings. First reach the proposed
+ // eight-chip assembly, then continue to the rounded cortical estimate.
+ const count=first*sm(t,.50,1.41)+(doublings-first)*sm(t,1.85,3.71);
  g.save();g.fillStyle=umber;g.fillRect(0,0,W,H);
-
-
- statement(g,t,0,'From 4K to 20 million channels',85,104,68);
- statement(g,t,.2,'If all eight GChips work together, how far would that take us?',89,185,35,mistText,400,'left',-.017);
- const left=120,right=1480,y=512,X=v=>mix(left,right,v/doublings);
- const count=sm(t,1.07,3.5)*doublings;
- statement(g,t,.41,headstage.toLocaleString('en-US'),left-4,361,80,iceText,500);
- statement(g,t,.56,'Planned sheep headstage',left,439,32,skyText,400,'left',-.02);
- statement(g,t,2.51,(goal/1e6)+' million',right+3,361,80,aquaText,500,'right');
- statement(g,t,2.70,'Mouse cortex estimate',right,439,32,skyText,400,'right',-.02);
- const c=mistText;
- if(count>0)strokePath(g,c,3,[[left,y],[X(count),y]]);
- for(let i=0;i<=Math.floor(doublings);i++){
-   const a=i===0?sm(t,.56,1):sm(count,i-.21,i+.16),h=i===0?21:13;
-   if(a>0)strokePath(g,c,3,[[X(i),y-h*a],[X(i),y+h*a]])
+ statement(g,t,0,'From 512 to 20 million channels',85,107,68);
+ const milestone=(start,x,value,caption,color)=>{
+   statement(g,t,start,value,x,297,74,color,500,'center');
+   statement(g,t,start+.1,caption,x,373,31,skyText,400,'center',-.018);
+ };
+ milestone(.15,left,n(recorded),'Today',skyText);
+ milestone(1.01,mid,n(headstage),'Planned for sheep',skyText);
+ milestone(2.92,right,goal/1e6+' million','Mouse cortex goal',aquaText);
+ if(count>0)strokePath(g,mistText,2.5,[[left,y],[X(count),y]]);
+ for(let k=0;k<=Math.floor(doublings);k++){
+   const a=k===0?sm(t,.18,.67):sm(count,k-.13,k),long=k===0||k===first;
+   const h=(long?24:10)*a;
+   if(a>0)strokePath(g,long?skyText:mistText,long?4:2,[[X(k),y-h],[X(k),y+h]])
  }
- onStage(g,sm(t,3.22,3.58),()=>{
-   strokePath(g,aquaText,4,[[right,y-22],[right,y+22]]);
-   gleam(g,right,y,98,.85)
+ onStage(g,sm(t,3.43,3.8),()=>{
+   strokePath(g,aquaText,4,[[right,y-24],[right,y+24]]);
+   gleam(g,right,y,84,.8)
  });
- if(count>0&&count<doublings)gleam(g,X(count),y,68,.75);
- statement(g,t,1.41,'Each short tick marks a doubling. It would take just over 12 to reach 20 million.',800,581,28,mistText,400,'center',-.013);
- const factor=(Math.round(ratio/100)*100).toLocaleString('en-US');
- statement(g,t,3.54,'We’d need about '+factor+' times as many channels.',800,734,45,skyText,500,'center',-.029);
- statement(g,t,3.87,'Kleinfeld et al., Neuron (2019). The estimate covers the accessible mouse cortex.',89,849,21,mistText,400,'left',-.009);
+ if(count>0&&count<doublings)gleam(g,X(count),y,62,.72);
+ statement(g,t,1.16,n(headstage/recorded)+'×',(left+mid)/2,533,43,skyText,500,'center',-.03);
+ statement(g,t,2.45,'≈'+n(Math.round(ratio/100)*100)+'×',(mid+right)/2,533,43,skyText,500,'center',-.03);
+ statement(g,t,3.78,'About '+n(Math.round(total/1000)*1000)+'× as many channels as we record today',800,696,51,skyText,500,'center',-.03);
+ statement(g,t,.14,'Each short tick marks a doubling. Accessible mouse cortex estimate from Kleinfeld et al., Neuron (2019).',89,849,21,mistText,400,'left',-.009);
  g.restore()
 }
 
