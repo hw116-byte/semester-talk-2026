@@ -7,7 +7,8 @@ Howard Wang, Rice University · Fall 2026 · V8 · December 17
 The [homepage](https://hw116-byte.github.io/semester-talk-2026/) and the [live link](https://hw116-byte.github.io/semester-talk-2026/live/) both open V8. Click or use the arrow keys to advance. Hold an arrow to move through several views. Press **O** for the overview, **N** for notes, **P** for presenter view and **F** for full screen.
 
 - [The galaxy flight](https://hw116-byte.github.io/semester-talk-2026/#slide-5.4) continues until you advance.
-- [Recording capacity](https://hw116-byte.github.io/semester-talk-2026/#slide-15.3) compares the single-chip bench setup and two commercial controllers with the proposed 4K system.
+- [Direct 512](https://hw116-byte.github.io/semester-talk-2026/#slide-10) shows how we programmed the GChip ASIC and XEM8305 FPGA without SpikeGadgets and tested spike detection on recorded data.
+- [Standalone 4K recording system for sheep](https://hw116-byte.github.io/semester-talk-2026/#slide-11) shows the proposed headstage. Advance once to see the boards through the enclosure.
 - [The Skydive excerpt](https://hw116-byte.github.io/semester-talk-2026/#slide-23.2) needs an internet connection. Use **U** for sound, **S** to pause or resume and **R** to replay.
 - [Sources and quotations](https://hw116-byte.github.io/semester-talk-2026/#slide-33) includes a link to the complete reference list.
 
