@@ -55898,13 +55898,13 @@ recScene.notes=[
  'Keep the arcs, but change the axes. Now the arcs mark publication years, and the height of each dot tells us how many neural units a team recorded together. With two cells we could compare responses to touch. With eight, researchers could predict how a monkey’s arm would move.',
  'With a larger population of cells, researchers could follow a rat’s position as it explored. Then they noticed something remarkable. Cells that fired together while the animal explored were more likely to fire together again during sleep. Part of the pattern came back.',
  'A person with paralysis used brain signals to move a cursor. Another team let monkeys control two virtual arms. And in a separate study, a man used signals from his motor cortex to control stimulation of his own muscles. With an arm support, he could lift a mug and drink coffee. That’s what restoring a function can look like. It takes the right signals, a decoder and a way to act on the result.',
- 'Imagine we could record enough neurons at once for AI to help us simulate the circuit behind a memory. Could we learn when to stimulate it to help someone remember? Could we ever preserve an experience outside the brain? We’re a long way from that. Which memories would we even choose to preserve? For now I want to answer a smaller question. When we double the number of channels, what can we decode that we couldn’t before?'
+ 'When I think about that first sip of coffee, I wonder how much further we could go. Could we cure neurological diseases? Could we upload a memory of that morning, or make a virtual cup feel warm in your hand? And if we could preserve enough of our experience, what would it mean to live in the cloud? Those are much bigger questions than this chart can answer. My next step is to ask what we can decode as we add more recording channels.'
 ];
 recScene.sources=['Ian Stevenson, simultaneous single-unit recordings, July 1957 to October 2022. https://stevenson.lab.uconn.edu/scaling/',
  'Ajiboye et al., The Lancet (2017). In a separate proof of concept, one participant used cortical signals, functional electrical stimulation and a powered arm support to reach and grasp a mug. The study is discussed aloud and has no dot on this chart. https://pubmed.ncbi.nlm.nih.gov/28363483/',
- 'The studies involved different tasks, recording sites, devices and decoders. Their channel counts alone cannot explain the differences in performance. Simulation, targeted stimulation for recall and memory preservation are research questions.',
+ 'The studies involved different tasks, recording sites, devices and decoders. Their channel counts alone cannot explain the differences in performance.',
  'Arc layout and timing inspired by the presentation reference at 1:53–2:21. https://www.youtube.com/watch?v=sQCZJixZ2Zs&t=113s',
- 'Counts are reported simultaneous recordings or session maxima. The 2006 cursor paper includes multi-unit activity. The 2019 count is a maximum in the open dataset. Positions inside each era are illustrative. Uploading a memory is Howard’s aspiration. The dashed arc and the memory questions are speculative. The curved horizon uses a projection of the cortical surface. '+cortex,
+ 'Counts are reported simultaneous recordings or session maxima. The 2006 cursor paper includes multi-unit activity. The 2019 count is a maximum in the open dataset. Positions inside each era are illustrative. The dashed arc and the four questions about the future are speculative. They do not predict what a given channel count will enable. The curved horizon uses a projection of the cortical surface. '+cortex,
  ...historyMarks.map(([y,n,x,name,url])=>name+' ('+y+'), '+n.toLocaleString('en-US')+(y===2006?' units. ':' neurons. ')+url)];
 function glyph(g,s,x,y,size,col,alignment='left',weight=400,spacing=0){
  g.save();g.letterSpacing=spacing+'px';txt(g,s,x,y,size,col,alignment,weight);g.restore()
@@ -55913,16 +55913,13 @@ function onStage(g,amount,fn){if(amount<.001)return;g.save();g.globalAlpha*=clam
 function strokePath(g,col,w,p){g.lineJoin='round';g.lineCap='round';ink(g,col,w,p)}
 // Coordinate system shared with the Anthropic plate. Height is a log scale for
 // simultaneous counts. A band represents the publication era, not a threshold.
-const memoryQuestions=[
- 'Where does a new memory first appear?',
- 'How does it spread across the brain?',
- 'Which details survive a night of sleep?',
- 'Could AI recognize it in a pattern of spikes?',
- 'Could we simulate the circuit behind it?',
- 'Could stimulation help someone recall it?',
- 'Could we preserve a memory outside the brain?',
- 'Could we upload a memory?'
+const futureQuestions=[
+ 'Could we cure neurological diseases?',
+ 'Could we upload our memories?',
+ 'Could VR feel as real as this room?',
+ 'Could we live in the cloud?'
 ];
+const futureCue=i=>11.98+i*.625;
 // Keep the camera aligned with the Claude chart even at the rounded presenter stops.
 function recordingTime(time){
  const i=recScene.stops.indexOf(time);
@@ -55931,7 +55928,7 @@ function recordingTime(time){
 function recordingAlt(time){
  const t=recordingTime(time);
  return historyMarks.filter(m=>t>=m[6]+.05).map(([year,n,,,,task])=>year+', '+n+(year===2006?' units. ':' neurons. ')+task+'.').join(' ')+
-  (t>11.98?' '+memoryQuestions.filter((_,j)=>t>=11.98+j*.264).join(' '):'')
+  (t>futureCue(0)?' '+futureQuestions.filter((_,j)=>t>futureCue(j)).join(' '):'')
 }
 function recordingArcs(g,time){
  if(!taskParts)taskParts=originalChartParts(imgs.anthropic_reference);
@@ -55987,12 +55984,12 @@ function recordingArcs(g,time){
    strokePath(g,white,2,[[962,f.Y],[1807.5,f.Y]]);
    strokePath(g,white,2.1,[[1800.5,f.Y-7],[1807.5,f.Y],[1800.5,f.Y+7]]);
    glyph(g,'FUTURE',1636,859,28,white,'center',600,-.65);
-   memoryQuestions.forEach((text,i)=>{
-     const start=11.98+i*.264;
+   futureQuestions.forEach((text,i)=>{
+     const start=futureCue(i);
      const question=sm(t,start,start+.46);
      onStage(g,question,()=>{
-       const x=1234+18*(1-question),y=182+80.3*i;
-       glyph(g,text,x,y,24,white,'left',400,-.27)
+       const x=1160+18*(1-question),y=227+150*i;
+       glyph(g,text,x,y,33,white,'left',400,-.61)
      })
    });
    g.restore()
