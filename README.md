@@ -10,6 +10,7 @@ The [homepage](https://hw116-byte.github.io/semester-talk-2026/) and the [live l
 - [Direct 512](https://hw116-byte.github.io/semester-talk-2026/#slide-10) shows how we programmed the GChip ASIC and XEM8305 FPGA without SpikeGadgets and tested spike detection on recorded data.
 - [Standalone 4K recording system for sheep](https://hw116-byte.github.io/semester-talk-2026/#slide-11) shows the proposed headstage. Advance once for a [closer view](https://hw116-byte.github.io/semester-talk-2026/#slide-11.2) of the two leads running through the groove into the circular opening.
 - [Enclosure](https://hw116-byte.github.io/semester-talk-2026/#slide-16) shows the size of the V21 housing. [Assembly](https://hw116-byte.github.io/semester-talk-2026/#slide-17) shows how the board stack fits inside.
+- [Lab Tools on slide 20](https://hw116-byte.github.io/semester-talk-2026/#slide-20) links to the [Mac and Windows downloads](https://hw116-byte.github.io/LabTool/).
 - [The Skydive excerpt](https://hw116-byte.github.io/semester-talk-2026/#slide-23.2) needs an internet connection. Use **U** for sound, **S** to pause or resume and **R** to replay.
 - On [Thank you](https://hw116-byte.github.io/semester-talk-2026/#slide-34), press **N** for the complete list of sources and quotations.
 
