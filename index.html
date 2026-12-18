@@ -53734,10 +53734,15 @@ add('together',lunchLines[0],'ink',[1],'',
  [view,assist,'Howard Wang, December 17. Observations about using agents and a proposal for a monthly AI lunch.']);
 
 add('scaleGoal','From 512 to 20 million channels','ink',[5.2],'',
-['Our Direct 512 system records 512 channels at once with one GChip. An eight-chip sheep headstage would take us to 4,096. That’s an eightfold increase. We still need to test the complete 4K system.',
- 'The opening paper estimated about 20 million channels for the accessible mouse cortex. That’s around 39,000 times what we can record today, or about 4,900 times the planned 4K capacity. Each short tick on the line marks one doubling. The first three get us to 4K. From there we would need just over twelve more.',
- 'These are channel counts. The number of neurons we can distinguish depends on probe placement and signal quality. How much more can we record with the next design, and how soon can we test it?'],
- [paper,chipDesign,stimulation,dataSheet,cad,'Direct 512 recorded 512 channels on the bench. The 4K target is eight 512-channel chips. Using the paper’s rounded 20 million estimate gives 39,062.5 times the demonstrated channel count and 4,882.8125 times the proposed 4K count.']);
+['We record 512 channels with one GChip. Eight GChips would give the sheep headstage 4,096 channels. The complete headstage still needs testing. The paper’s goal is about 39,000 times the channel count we record today and about 4,900 times that planned 4K system.',
+ 'If every iteration doubles the channel count, three iterations take us from 512 to 4,096. We need thirteen more to pass 20 million. Iteration 15 gives us 16,777,216 channels. Iteration 16 gives us 33,554,432. This is a way to measure the gap. Real revisions may add fewer channels or jump straight to eight chips.',
+ 'Gerald Topalli estimates 17.24 microwatts per recording channel. That works out to 8.83 mW per chip or 70.6 mW for eight. These figures exclude external regulators and the FPGA. The paper targets less than 0.2 microwatts per channel. At 20 million channels, that implies less than 4 W for recording electronics. That budget would require more than an 86-fold reduction per channel.',
+ 'The GChip wires carry 256 Mb/s per chip including padding. The 12-bit measurements alone take 192 Mb/s or 1.536 Gb/s for eight chips. The paper estimates 5 Tb/s before compression using its own 8-bit format. The two GChip figures share the same format.',
+ 'Our SC512 design has 128 sites per shank. For the accessible mouse cortex, the paper proposes 280 sites per 2 mm shank, 6 µm wide and 40 µm apart. Its estimate uses 80 mm² and about 260,000 channels per mm². A channel is an electrical input. The number of distinguishable neurons depends on probe placement and signal quality.'],
+ [paper,chipDesign,stimulation,dataSheet,cad,sc,
+  'Gerald Topalli, Recording Mode, slide 7. FPGA PCB/Archive/2026-09-16/9_16_26/research/gerald_slides/slide_07.txt. Estimated recording power is 17.24 µW per channel without external regulators. The two GChip totals are calculated from that specification.',
+  'Kleinfeld et al. (2019), Box 1 and sections on power and digitization. The 4 W upper bound is calculated at 20 million channels. https://pmc.ncbi.nlm.nih.gov/articles/PMC6763354/',
+  'Iteration scale assumes a doubling on each step. The rounded goal divided by the starting channel count is 39,062.5. The first whole doubling beyond the goal is iteration 16.']);
 
 // Keep the closing photograph clear. N and the presenter view retain
 // all quotations and the full source list without an extra slide.
@@ -55276,40 +55281,53 @@ const scaleComparison=(()=>{
  const recorded=512,headstage=8*recorded;
  const goal=Math.round(cortexPlan.width*cortexPlan.height*cortexPlan.density/1e7)*1e7;
  const ratio=goal/headstage,total=goal/recorded;
- return {recorded,headstage,goal,ratio,total,first:Math.log2(headstage/recorded),doublings:Math.log2(total)}
+ const doublings=Math.log2(total),first=Math.log2(headstage/recorded);
+ // Raw GChip wire rates include padding. Topalli’s nominal recording-mode
+ // power excludes external regulators, the FPGA and the rest of the system.
+ const bitsPerChannel=31250*16,chipMicrowatts=17.24;
+ return {recorded,headstage,goal,ratio,total,first,doublings,iterations:Math.ceil(doublings),bitsPerChannel,chipMicrowatts}
 })();
 function channelComparison(g,t){
- const {recorded,headstage,goal,ratio,total,first,doublings}=scaleComparison;
- const n=value=>value.toLocaleString('en-US');
- const left=194,right=1346,y=454,X=k=>mix(left,right,k/doublings);
- const mid=X(first);
- // Equal intervals on this axis are doublings. First reach the proposed
- // eight-chip assembly, then continue to the rounded cortical estimate.
- const count=first*sm(t,.50,1.41)+(doublings-first)*sm(t,1.85,3.71);
+ const {recorded,headstage,goal,total,first,iterations,bitsPerChannel,chipMicrowatts}=scaleComparison;
+ const n=v=>v.toLocaleString('en-US'),power='≈'+chipMicrowatts+' µW';
+ const x=[545,920,1320];
+ const rows=[
+   ['Channels',n(recorded),n(headstage),goal/1e6+' million'],
+   ['Raw data rate',recorded*bitsPerChannel/1e6+' Mb/s',headstage*bitsPerChannel/1e9+' Gb/s','≈5 Tb/s'],
+   ['Power per channel',power,power,'< 0.2 µW'],
+   ['Total chip power','≈'+(recorded*chipMicrowatts/1000).toFixed(2)+' mW','≈'+(headstage*chipMicrowatts/1000).toFixed(1)+' mW','< '+goal*.2/1e6+' W'],
+   ['Sites per shank','128','128','280']
+ ];
  g.save();g.fillStyle=umber;g.fillRect(0,0,W,H);
- statement(g,t,0,'From 512 to 20 million channels',85,107,68);
- const milestone=(start,x,value,caption,color)=>{
-   statement(g,t,start,value,x,297,74,color,500,'center');
-   statement(g,t,start+.1,caption,x,373,31,skyText,400,'center',-.018);
- };
- milestone(.15,left,n(recorded),'Today',skyText);
- milestone(1.01,mid,n(headstage),'Planned for sheep',skyText);
- milestone(2.92,right,goal/1e6+' million','Mouse cortex goal',aquaText);
- if(count>0)strokePath(g,mistText,2.5,[[left,y],[X(count),y]]);
- for(let k=0;k<=Math.floor(doublings);k++){
-   const a=k===0?sm(t,.18,.67):sm(count,k-.13,k),long=k===0||k===first;
-   const h=(long?24:10)*a;
-   if(a>0)strokePath(g,long?skyText:mistText,long?4:2,[[X(k),y-h],[X(k),y+h]])
+ statement(g,t,0,'From 512 to 20 million channels',85,94,66);
+ statement(g,t,.27,'≈'+n(Math.round(total/1000)*1000)+'×',1508,96,52,aquaText,500,'right',-.03);
+ for(const [j,name] of ['Direct 512 today','Planned 4K','Mouse cortex goal'].entries()){
+   statement(g,t,.23+.25*j,name,x[j],187,34,j===2?aquaText:skyText,500,'center',-.025)
  }
- onStage(g,sm(t,3.43,3.8),()=>{
-   strokePath(g,aquaText,4,[[right,y-24],[right,y+24]]);
-   gleam(g,right,y,84,.8)
+ onStage(g,sm(t,.21,.91),()=>strokePath(g,'#456077',1.4,[[90,225],[1510,225]]));
+ rows.forEach(([label,...values],i)=>{
+   const y=274+i*62,at=.42+i*.16;
+   statement(g,t,at,label,90,y,33,mistText,400,'left',-.018);
+   values.forEach((v,j)=>statement(g,t,at+.24*j,v,x[j],y,i?37:46,skyText,i?400:500,'center',-.022))
  });
- if(count>0&&count<doublings)gleam(g,X(count),y,62,.72);
- statement(g,t,1.16,n(headstage/recorded)+'×',(left+mid)/2,533,43,skyText,500,'center',-.03);
- statement(g,t,2.45,'≈'+n(Math.round(ratio/100)*100)+'×',(mid+right)/2,533,43,skyText,500,'center',-.03);
- statement(g,t,3.78,'About '+n(Math.round(total/1000)*1000)+'× as many channels as we record today',800,696,51,skyText,500,'center',-.03);
- statement(g,t,.14,'Each short tick marks a doubling. Accessible mouse cortex estimate from Kleinfeld et al., Neuron (2019).',89,849,21,mistText,400,'left',-.009);
+ // Each interval on the ruler is one complete doubling. Three reach the
+ // eight-chip design. The last interval passes the paper's rounded target.
+ const X=k=>mix(103,1497,k/iterations),y=670;
+ const count=first*sm(t,1.79,2.6)+(iterations-first)*sm(t,2.60,4.05);
+ const visible=sm(t,1.57,1.94);
+ onStage(g,visible,()=>{
+   strokePath(g,'#486179',2,[[X(0),y],[X(iterations),y]]);
+   if(count>0)strokePath(g,skyText,3,[[X(0),y],[X(count),y]]);
+   for(let k=0;k<=iterations;k++){
+     const major=k===0||k===first||k===iterations,h=major?21:10;
+     strokePath(g,count>=k?skyText:'#60788d',major?3:2,[[X(k),y-h],[X(k),y+h]])
+   }
+   if(count>0&&count<iterations)gleam(g,X(count),y,56,.72)
+ });
+ statement(g,t,1.82,first+' iterations',(X(0)+X(first))/2,615,32,mistText,400,'center',-.018);
+ statement(g,t,2.65,(iterations-first)+' more iterations',(X(first)+X(iterations))/2,615,32,mistText,400,'center',-.018);
+ statement(g,t,3.80,iterations+' iterations if each design doubles the channel count',800,762,47,skyText,500,'center',-.026);
+ statement(g,t,.4,'Estimated chip power excludes regulators and FPGAs. Raw rates use each design’s format. Topalli, GChip specs · Kleinfeld et al., Neuron (2019).',89,850,20,mistText,400,'left',-.01);
  g.restore()
 }
 
